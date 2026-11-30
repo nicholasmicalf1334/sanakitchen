@@ -48,7 +48,7 @@ const organization = {
   name: shop.name,
   legalName: shop.legalName,
   url: shop.url,
-  logo: `${shop.url}/icon.svg`,
+  logo: `${shop.url}/icon.png`,
   slogan: shop.tagline,
   description:
     "Online shop for German-designed, PFAS-free ceramic and stainless steel cookware, delivering across Malta and Gozo.",

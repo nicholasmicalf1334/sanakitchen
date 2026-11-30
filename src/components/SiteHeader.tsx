@@ -37,7 +37,6 @@ export async function SiteHeader() {
         "/contact": <ContactPanel />,
       }}
       announcements={announcements}
-      tagline={shop.tagline}
       contact={{
         phone: shop.phoneDisplay,
         tel: `+${shop.whatsapp}`,

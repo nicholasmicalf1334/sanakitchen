@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -21,7 +22,6 @@ type Props = {
   items: NavItem[];
   panels: Panels;
   announcements: string[];
-  tagline: string;
   contact: { phone: string; tel: string; email: string };
 };
 
@@ -108,7 +108,7 @@ function ActiveLinksBar(props: LinksProps) {
   return <LinksBar {...props} pathname={usePathname()} />;
 }
 
-// Folds the ticker and tagline away once the page scrolls, and tucks the
+// Folds the ticker away and shrinks the logo once the page scrolls, and tucks the
 // header out of sight while scrolling down, bringing it back on the way up.
 function useScrollState() {
   const [scrolled, setScrolled] = useState(false);
@@ -142,7 +142,7 @@ function useScrollState() {
   return { scrolled, hidden };
 }
 
-export function HeaderChrome({ items, panels, announcements, tagline, contact }: Props) {
+export function HeaderChrome({ items, panels, announcements, contact }: Props) {
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -250,18 +250,18 @@ export function HeaderChrome({ items, panels, announcements, tagline, contact }:
               <Link
                 href="/"
                 onClick={close}
-                className="group/logo col-start-2 row-start-1 text-center leading-none lg:col-start-1 lg:justify-self-start lg:text-left"
+                aria-label="Sana Kitchen – home"
+                className="group/logo col-start-2 row-start-1 justify-self-center lg:col-start-1 lg:justify-self-start"
               >
-                <span className="block font-display text-2xl font-light uppercase tracking-[0.2em] transition-[letter-spacing] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/logo:tracking-[0.3em]">
-                  Sana
-                </span>
-                <span className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 group-data-[scrolled=true]/header:grid-rows-[0fr] group-data-[scrolled=true]/header:opacity-0 lg:hidden xl:grid">
-                  <span className="overflow-hidden">
-                    <span className="mt-1 block whitespace-nowrap font-display text-[0.8rem] font-medium italic text-nero/75">
-                      {tagline}
-                    </span>
-                  </span>
-                </span>
+                <Image
+                  src="/brand/sana-logo-dark.png"
+                  alt="Sana Kitchen"
+                  width={1223}
+                  height={553}
+                  priority
+                  sizes="120px"
+                  className="h-12 w-auto transition-[height,transform] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/logo:-rotate-2 group-hover/logo:scale-[1.04] group-data-[scrolled=true]/header:h-10"
+                />
               </Link>
 
               <div className="col-start-2 row-start-1 hidden lg:block">

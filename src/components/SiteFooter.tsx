@@ -1,12 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { categories, shop, type Category } from "@/lib/shop";
 import { BackToTop } from "./BackToTop";
 import { CookieSettingsLink } from "./consent/CookieSettingsLink";
+import { HexBackdrop } from "./HexBackdrop";
 
 // Static so pages can be fully prerendered; bump when the year rolls over.
 const YEAR = 2026;
-const WORDMARK = "Sana";
 
 function FooterLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -30,6 +31,7 @@ export function SiteFooter() {
   const analytics = Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID);
   return (
     <footer className="relative mt-auto overflow-hidden bg-nero text-ivory/60">
+      <HexBackdrop />
       {/* Soft bronze glow behind the top edge. */}
       <div
         aria-hidden
@@ -97,27 +99,21 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Oversized wordmark; letters lift one after another on hover. */}
-        <div className="group/mark mt-24 border-t border-ivory/10 pt-10 text-center sm:pt-14">
-          <p
-            aria-label={WORDMARK}
-            className="flex select-none justify-center font-display text-[clamp(6rem,27vw,23rem)] font-light uppercase leading-[0.78] tracking-[0.04em]"
-          >
-            {WORDMARK.split("").map((ch, i) => (
-              <span
-                key={i}
-                aria-hidden
-                style={{ transitionDelay: `${i * 70}ms` }}
-                className="wordmark-letter inline-block transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/mark:-translate-y-[0.06em]"
-              >
-                {ch}
-              </span>
-            ))}
-          </p>
+        <div className="mt-24 flex flex-col items-center border-t border-ivory/10 pb-10 pt-16 text-center">
+          <Link href="/" aria-label="Sana Kitchen – home" className="group/logo">
+            <Image
+              src="/brand/sana-logo-light.png"
+              alt="Sana Kitchen"
+              width={1223}
+              height={553}
+              sizes="240px"
+              className="h-24 w-auto opacity-90 transition-[opacity,filter,transform] duration-500 group-hover/logo:-rotate-2 group-hover/logo:opacity-100 group-hover/logo:drop-shadow-[0_0_18px_rgba(232,134,58,0.55)] sm:h-28"
+            />
+          </Link>
           <p className="mt-6 font-display text-xl italic text-ivory/80 sm:text-2xl">{shop.tagline}</p>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 items-center gap-6 border-t border-ivory/10 py-8 text-center text-[10px] uppercase tracking-[0.25em] text-ivory/40 sm:grid-cols-[1fr_auto_1fr] sm:text-left">
+        <div className="mt-6 grid grid-cols-1 items-center gap-6 border-t border-ivory/10 py-8 text-center text-[10px] uppercase tracking-[0.25em] text-ivory/40 sm:grid-cols-[1fr_auto_1fr] sm:text-left">
           <span>© {YEAR} {shop.legalName} · Malta · VAT {shop.vatNumber}</span>
           <BackToTop />
           <span className="sm:text-right">Designed in Germany · Prices include VAT</span>

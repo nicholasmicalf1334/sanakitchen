@@ -9,6 +9,8 @@
   --color-nero: #1a1a1a;
   --color-muted: #5f5f5f;
   --color-accent: #9c7a4d;
+  /* Warm glow used by the footer hex grid and hover states. */
+  --color-ember: #e8863a;
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-cormorant);
 }
@@ -207,7 +209,8 @@
   width: 0;
   height: 1px;
   margin-right: 0;
-  background: var(--color-accent);
+  background: var(--color-ember);
+  box-shadow: 0 0 8px var(--color-ember);
   transition:
     width 0.5s cubic-bezier(0.65, 0, 0.35, 1),
     margin-right 0.5s cubic-bezier(0.65, 0, 0.35, 1);
@@ -215,6 +218,7 @@
 
 .footer-link:hover {
   color: var(--color-ivory);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-ember) 60%, transparent);
 }
 
 .footer-link:hover::before {
@@ -224,7 +228,7 @@
 
 /* Large footer contact lines: underline that grows on hover. */
 .footer-big {
-  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-image: linear-gradient(var(--color-ember), var(--color-ember));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -235,11 +239,51 @@
   background-size: 100% 1px;
 }
 
-.wordmark-letter {
-  background: linear-gradient(to bottom, var(--color-ivory) 20%, color-mix(in srgb, var(--color-ivory) 8%, transparent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Footer hexagon grid. One seamless tile (pointy-top hexagons, radius 28px)
+   drawn twice: faint ivory everywhere, and ember-orange only inside a soft
+   circle around the pointer (HexBackdrop sets --mx / --my). */
+.hex-backdrop {
+  --mx: 50%;
+  --my: 50%;
+  --hex-size: 48.497px 84px;
+}
+
+.hex-lines,
+.hex-lit {
+  background-size: var(--hex-size);
+}
+
+.hex-lines {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48.497' height='84' viewBox='0 0 48.497 84'%3E%3Cpath d='M24.249 0L48.497 14V42L24.249 56L0 42V14Z M24.249 56V84' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
+  opacity: 0.08;
+}
+
+.hex-haze {
+  background: radial-gradient(
+    480px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--color-ember) 20%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.hex-lit {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48.497' height='84' viewBox='0 0 48.497 84'%3E%3Cpath d='M24.249 0L48.497 14V42L24.249 56L0 42V14Z M24.249 56V84' fill='none' stroke='%23f2a05a' stroke-width='1.4'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    #000 0%,
+    rgb(0 0 0 / 0.55) 40%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-ember) 90%, transparent));
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.hex-backdrop[data-glow="on"] .hex-haze,
+.hex-backdrop[data-glow="on"] .hex-lit {
+  opacity: 1;
 }
 
 @keyframes pop {
