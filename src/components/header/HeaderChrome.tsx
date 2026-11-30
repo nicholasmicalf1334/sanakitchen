@@ -2,14 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useState, type CSSProperties } from "react";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { BagButton } from "../cart/BagButton";
 
 type NavItem = { href: string; label: string };
+type Panels = Partial<Record<string, ReactNode>>;
 
 type Props = {
-  left: NavItem[];
-  right: NavItem[];
+  items: NavItem[];
+  panels: Panels;
   announcements: string[];
   tagline: string;
   contact: { phone: string; tel: string; email: string };
@@ -21,38 +31,85 @@ function isActive(pathname: string | null, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function DesktopLinks({ items, pathname }: { items: NavItem[]; pathname: string | null }) {
-  return items.map((l) => {
-    const active = isActive(pathname, l.href);
-    return (
-      <Link
-        key={l.href}
-        href={l.href}
-        aria-current={active ? "page" : undefined}
-        className="nav-link eyebrow whitespace-nowrap"
-      >
-        {l.label}
-      </Link>
-    );
-  });
+type LinksProps = {
+  items: NavItem[];
+  panels: Panels;
+  openKey: string | null;
+  onOpen: (key: string | null) => void;
+};
+
+// Desktop links inside the bubble. A soft sage pill glides to whichever link
+// is hovered and stays on it while its panel is open.
+function LinksBar({ items, panels, openKey, onOpen, pathname }: LinksProps & { pathname: string | null }) {
+  const [pill, setPill] = useState({ left: 0, width: 0, visible: false, snap: true });
+
+  const point = (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>, href: string) => {
+    const el = e.currentTarget;
+    setPill((p) => ({ left: el.offsetLeft, width: el.offsetWidth, visible: true, snap: !p.visible && !openKey }));
+    onOpen(panels[href] ? href : null);
+  };
+
+  const visible = pill.visible || openKey !== null;
+
+  return (
+    <div
+      className="relative flex items-center"
+      onMouseLeave={() => setPill((p) => ({ ...p, visible: false }))}
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 rounded-full bg-sage/80"
+        style={{
+          width: pill.width,
+          transform: `translateX(${pill.left}px)`,
+          opacity: visible ? 1 : 0,
+          transition: pill.snap
+            ? "opacity 0.3s"
+            : "transform 0.5s cubic-bezier(0.2,0.7,0.2,1), width 0.5s cubic-bezier(0.2,0.7,0.2,1), opacity 0.3s",
+        }}
+      />
+      {items.map((l) => {
+        const hasPanel = Boolean(panels[l.href]);
+        const expanded = openKey === l.href;
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            onMouseEnter={(e) => point(e, l.href)}
+            onFocus={(e) => point(e, l.href)}
+            onClick={() => onOpen(null)}
+            aria-current={isActive(pathname, l.href) ? "page" : undefined}
+            aria-expanded={hasPanel ? expanded : undefined}
+            className="bubble-link eyebrow relative z-10 flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-3 lg:tracking-[0.2em] xl:px-4 xl:tracking-[0.26em]"
+          >
+            {l.label}
+            {hasPanel && (
+              <svg
+                aria-hidden
+                viewBox="0 0 10 6"
+                className={`w-2 text-accent transition-transform duration-500 ${expanded ? "rotate-180" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+              >
+                <path d="m1 1 4 4 4-4" />
+              </svg>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  );
 }
 
 // usePathname can suspend on routes with unknown params (Cache Components),
 // so the active state lives in its own Suspense boundary.
-function ActiveDesktopLinks({ items }: { items: NavItem[] }) {
-  return <DesktopLinks items={items} pathname={usePathname()} />;
+function ActiveLinksBar(props: LinksProps) {
+  return <LinksBar {...props} pathname={usePathname()} />;
 }
 
-function NavGroup({ items }: { items: NavItem[] }) {
-  return (
-    <Suspense fallback={<DesktopLinks items={items} pathname={null} />}>
-      <ActiveDesktopLinks items={items} />
-    </Suspense>
-  );
-}
-
-// Collapses the bar once the page scrolls, and tucks the header away while
-// scrolling down, bringing it back on the way up.
+// Folds the ticker and tagline away once the page scrolls, and tucks the
+// header out of sight while scrolling down, bringing it back on the way up.
 function useScrollState() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -85,9 +142,35 @@ function useScrollState() {
   return { scrolled, hidden };
 }
 
-export function HeaderChrome({ left, right, announcements, tagline, contact }: Props) {
+export function HeaderChrome({ items, panels, announcements, tagline, contact }: Props) {
   const { scrolled, hidden } = useScrollState();
   const [open, setOpen] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  // Last panel shown, kept so the panel can fade out with its content.
+  const [shownKey, setShownKey] = useState<string | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const openPanel = (key: string | null) => {
+    clearTimeout(closeTimer.current);
+    setOpenKey(key);
+    if (key) setShownKey(key);
+  };
+  const scheduleClose = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpenKey(null), 140);
+  };
+
+  // Hidden header means no open panel.
+  if (hidden && openKey) setOpenKey(null);
+
+  useEffect(() => {
+    if (!openKey) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenKey(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openKey]);
+
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     if (!open) return;
@@ -106,17 +189,17 @@ export function HeaderChrome({ left, right, announcements, tagline, contact }: P
   }, [open]);
 
   const close = () => setOpen(false);
-  const items = [...left, ...right];
+  const linksProps = { items, panels, openKey, onOpen: openPanel };
 
   return (
     <>
       <header
         data-scrolled={scrolled || open}
         data-hidden={hidden && !open}
-        className="group/header sticky top-0 z-30 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[hidden=true]:-translate-y-full"
+        className="group/header pointer-events-none sticky top-0 z-30 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[hidden=true]:-translate-y-[calc(100%+1.5rem)]"
       >
         {/* Announcement ticker, folded away once the page scrolls. */}
-        <div className="grid grid-rows-[1fr] bg-nero transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-data-[scrolled=true]/header:grid-rows-[0fr]">
+        <div className="pointer-events-auto grid grid-rows-[1fr] bg-nero transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-data-[scrolled=true]/header:grid-rows-[0fr]">
           <div className="overflow-hidden">
             <div className="marquee-track py-2.5 text-[10px] uppercase tracking-[0.3em] text-ivory/75">
               {/* Two identical copies so the loop is seamless. */}
@@ -136,55 +219,78 @@ export function HeaderChrome({ left, right, announcements, tagline, contact }: P
           </div>
         </div>
 
-        <div className="border-b border-transparent bg-ivory/85 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,box-shadow,background-color] duration-500 group-data-[scrolled=true]/header:border-linen/80 group-data-[scrolled=true]/header:bg-ivory/90 group-data-[scrolled=true]/header:shadow-[0_12px_40px_-20px_rgba(26,26,26,0.25)]">
-          <nav
-            aria-label="Main"
-            className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4 transition-[padding] duration-500 sm:px-8 lg:py-5 group-data-[scrolled=true]/header:lg:py-3"
+        <div className="px-3 pt-3 transition-[padding] duration-500 sm:px-6 group-data-[scrolled=true]/header:pt-2.5">
+          <div
+            className="pointer-events-auto relative mx-auto max-w-6xl"
+            onMouseEnter={() => clearTimeout(closeTimer.current)}
+            onMouseLeave={scheduleClose}
           >
-            <div className="flex items-center">
+            <nav
+              aria-label="Main"
+              className="bubble grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full border border-linen/90 bg-ivory/80 py-1.5 pl-2 pr-2 shadow-[0_14px_44px_-20px_rgba(26,26,26,0.3)] backdrop-blur-xl backdrop-saturate-150 transition-[box-shadow,background-color] duration-500 group-data-[scrolled=true]/header:bg-ivory/85 group-data-[scrolled=true]/header:shadow-[0_18px_50px_-18px_rgba(26,26,26,0.38)] lg:pl-7"
+            >
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
-                className="-ml-2.5 grid size-11 place-items-center rounded-full transition-colors hover:bg-sage/60 lg:hidden"
+                className="col-start-1 row-start-1 grid size-11 place-items-center justify-self-start rounded-full transition-colors hover:bg-sage/70 lg:hidden"
               >
-                <span className="relative block h-3 w-6">
+                <span className="relative block h-3 w-5">
                   <span
                     className={`absolute left-0 top-0 h-px w-full bg-nero transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${open ? "translate-y-[5.5px] rotate-45" : ""}`}
                   />
                   <span
-                    className={`absolute bottom-0 left-0 h-px bg-nero transition-[transform,width] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${open ? "w-full -translate-y-[5.5px] -rotate-45" : "w-4"}`}
+                    className={`absolute bottom-0 left-0 h-px bg-nero transition-[transform,width] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${open ? "w-full -translate-y-[5.5px] -rotate-45" : "w-3"}`}
                   />
                 </span>
               </button>
-              <div className="hidden items-center gap-8 lg:flex">
-                <NavGroup items={left} />
-              </div>
-            </div>
 
-            <Link href="/" onClick={close} className="group/logo col-start-2 text-center">
-              <span className="block font-display text-[1.75rem] font-light uppercase leading-none tracking-[0.18em] transition-[letter-spacing,font-size] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/logo:tracking-[0.26em] sm:text-3xl group-data-[scrolled=true]/header:text-2xl">
-                Sana
-              </span>
-              <span className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 group-data-[scrolled=true]/header:grid-rows-[0fr] group-data-[scrolled=true]/header:opacity-0">
-                <span className="overflow-hidden">
-                  <span className="mt-1.5 block font-display text-[0.95rem] font-medium italic text-nero/80 sm:text-lg">
-                    {tagline}
+              <Link
+                href="/"
+                onClick={close}
+                className="group/logo col-start-2 row-start-1 text-center leading-none lg:col-start-1 lg:justify-self-start lg:text-left"
+              >
+                <span className="block font-display text-2xl font-light uppercase tracking-[0.2em] transition-[letter-spacing] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover/logo:tracking-[0.3em]">
+                  Sana
+                </span>
+                <span className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 group-data-[scrolled=true]/header:grid-rows-[0fr] group-data-[scrolled=true]/header:opacity-0 lg:hidden xl:grid">
+                  <span className="overflow-hidden">
+                    <span className="mt-1 block whitespace-nowrap font-display text-[0.8rem] font-medium italic text-nero/75">
+                      {tagline}
+                    </span>
                   </span>
                 </span>
-              </span>
-            </Link>
+              </Link>
 
-            <div className="flex items-center justify-end gap-8">
-              <div className="hidden items-center gap-8 lg:flex">
-                <NavGroup items={right} />
+              <div className="col-start-2 row-start-1 hidden lg:block">
+                <Suspense fallback={<LinksBar {...linksProps} pathname={null} />}>
+                  <ActiveLinksBar {...linksProps} />
+                </Suspense>
               </div>
-              <BagButton className="hidden lg:inline-flex" />
-              <BagButton compact className="lg:hidden" />
+
+              <div className="col-start-3 row-start-1 flex items-center justify-end">
+                <BagButton className="hidden rounded-full px-4 py-2.5 transition-colors hover:bg-sage/70 lg:inline-flex" />
+                <BagButton compact className="lg:hidden" />
+              </div>
+            </nav>
+
+            {/* Hover panel, dropping out of the bubble. */}
+            <div className="absolute inset-x-0 top-full hidden pt-3 lg:block" inert={!openKey}>
+              <div
+                data-open={Boolean(openKey)}
+                onClick={(e) => (e.target as Element).closest("a") && setOpenKey(null)}
+                className="origin-top rounded-[2.25rem] border border-linen/90 bg-ivory/[0.97] p-3 shadow-[0_30px_80px_-30px_rgba(26,26,26,0.4)] backdrop-blur-2xl backdrop-saturate-150 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] data-[open=false]:pointer-events-none data-[open=false]:-translate-y-2 data-[open=false]:scale-[0.98] data-[open=false]:opacity-0"
+              >
+                {shownKey && (
+                  <div key={shownKey} className="animate-panel">
+                    {panels[shownKey]}
+                  </div>
+                )}
+              </div>
             </div>
-          </nav>
+          </div>
         </div>
       </header>
 
@@ -194,7 +300,7 @@ export function HeaderChrome({ left, right, announcements, tagline, contact }: P
         id="mobile-menu"
         data-open={open}
         inert={!open}
-        className="mobile-menu fixed inset-0 z-20 flex flex-col overflow-y-auto bg-ivory px-6 pb-10 pt-32 transition-[opacity,visibility] duration-500 data-[open=false]:invisible data-[open=false]:opacity-0 sm:px-10 lg:hidden"
+        className="mobile-menu fixed inset-0 z-20 flex flex-col overflow-y-auto bg-ivory px-6 pb-10 pt-36 transition-[opacity,visibility] duration-500 data-[open=false]:invisible data-[open=false]:opacity-0 sm:px-10 lg:hidden"
       >
         <div
           aria-hidden

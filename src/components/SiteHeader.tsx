@@ -1,5 +1,8 @@
+import { getArticles } from "@/lib/journal";
+import { getProducts } from "@/lib/products";
 import { shop } from "@/lib/shop";
 import { HeaderChrome } from "./header/HeaderChrome";
+import { CollectionPanel, ContactPanel, JournalPanel } from "./header/MenuPanels";
 
 const left = [
   { href: "/shop", label: "Collection" },
@@ -23,11 +26,16 @@ const announcements = [
   "Secure online checkout",
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const [products, articles] = await Promise.all([getProducts(), getArticles()]);
   return (
     <HeaderChrome
-      left={left}
-      right={right}
+      items={[...left, ...right]}
+      panels={{
+        "/shop": <CollectionPanel products={products} />,
+        "/journal": <JournalPanel articles={articles.slice(0, 2)} />,
+        "/contact": <ContactPanel />,
+      }}
       announcements={announcements}
       tagline={shop.tagline}
       contact={{
