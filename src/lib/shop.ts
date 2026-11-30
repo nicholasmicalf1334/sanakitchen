@@ -26,8 +26,8 @@ export const shop = {
   // public/media/ and set the paths here; until then the drawings are shown.
   media: {
     // Short muted loop for the home page hero (MP4), with a still poster image.
-    heroVideo: "",
-    heroPoster: "",
+    heroVideo: "/media/sana-hero.mp4",
+    heroPoster: "/media/sana-hero-poster.jpg",
     // "Shop the Look": a lifestyle photo with product hotspots. x and y are
     // percentages from the top-left corner of the photo.
     look: {

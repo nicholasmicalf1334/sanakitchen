@@ -15,6 +15,37 @@
   --font-display: var(--font-cormorant);
 }
 
+/* ---------- Scroll hero (ScrollHero sets --e, 0 → 1, and the frame insets) ---------- */
+
+/* The video frame sits in its slot, then its edges push out to the viewport. */
+.scroll-hero-frame {
+  top: var(--ft, 0px);
+  right: var(--fr, 0px);
+  bottom: var(--fb, 0px);
+  left: var(--fl, 0px);
+  border-radius: calc((1 - var(--e, 0)) * 2.75rem);
+}
+
+.scroll-hero-video {
+  transform: scale(calc(1.08 - var(--e, 0) * 0.08));
+}
+
+.scroll-hero-scrim {
+  opacity: calc(var(--e, 0) * 0.45);
+}
+
+/* Copy fades and drifts aside as the video takes over. */
+.scroll-hero-copy {
+  opacity: calc(1 - var(--e, 0) * 1.8);
+  transform: translateX(calc(var(--e, 0) * -4rem)) scale(calc(1 - var(--e, 0) * 0.05));
+}
+
+/* Headline swells into place over the footage. */
+.scroll-hero-headline {
+  opacity: clamp(0, calc((var(--e, 0) - 0.35) * 2.4), 1);
+  transform: scale(calc(0.55 + var(--e, 0) * 0.45));
+}
+
 @utility eyebrow {
   font-size: 0.6875rem;
   letter-spacing: 0.28em;

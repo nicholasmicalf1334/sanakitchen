@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Faq } from "@/components/Faq";
-import { HeroMedia } from "@/components/HeroMedia";
+import { ScrollHero } from "@/components/ScrollHero";
 import { InstagramFeed } from "@/components/InstagramFeed";
 import { ShopTheLook } from "@/components/ShopTheLook";
 import { ArticleCard } from "@/components/journal/ArticleCard";
@@ -70,39 +70,55 @@ export default async function Home() {
   const featured = (await getProducts()).slice(0, 3);
   const latest = (await getArticles()).slice(0, 3);
 
+  const heroCopy = (
+    <>
+      <h1 className="eyebrow animate-rise text-accent">PFAS-Free Ceramic Pots & Pans in Malta</h1>
+      <p className="mt-6 font-display text-5xl font-light leading-[1.05] sm:text-7xl">
+        <span className="line-mask">
+          <span style={delay(150)}>The art of</span>
+        </span>
+        <span className="line-mask">
+          <span style={delay(300)}>
+            <em className="italic">healthier</em> cooking.
+          </span>
+        </span>
+      </p>
+      <p className="animate-rise mx-auto mt-6 max-w-md leading-7 text-muted lg:mx-0 lg:mt-8" style={delay(550)}>
+        German-designed ceramic cookware, naturally non-stick without
+        Teflon and entirely free from PFAS. Delivered across Malta and
+        Gozo.
+      </p>
+      <div className="animate-rise mt-8 flex flex-wrap justify-center gap-3 lg:mt-10 lg:justify-start lg:gap-4" style={delay(700)}>
+        <Link href="/shop" className="btn btn-solid">
+          Discover the Collection
+        </Link>
+        <Link href="/why-pfas-free" className="btn btn-outline">
+          Our Philosophy
+        </Link>
+      </div>
+    </>
+  );
+
   return (
     <>
-      <section className="relative overflow-hidden bg-sage">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-32">
-          <div className="text-center lg:text-left">
-            <h1 className="eyebrow animate-rise text-accent">PFAS-Free Ceramic Pots & Pans in Malta</h1>
-            <p className="mt-6 font-display text-5xl font-light leading-[1.05] sm:text-7xl">
-              <span className="line-mask">
-                <span style={delay(150)}>The art of</span>
-              </span>
-              <span className="line-mask">
-                <span style={delay(300)}>
-                  <em className="italic">healthier</em> cooking.
-                </span>
-              </span>
+      {shop.media.heroVideo ? (
+        <ScrollHero
+          video={shop.media.heroVideo}
+          poster={shop.media.heroPoster}
+          headline={
+            <p className="font-display text-[clamp(3.25rem,9vw,9.5rem)] font-light leading-[0.95]">
+              The art of
+              <br />
+              <em className="italic">healthier</em> cooking.
             </p>
-            <p className="animate-rise mx-auto mt-8 max-w-md leading-7 text-muted lg:mx-0" style={delay(550)}>
-              German-designed ceramic cookware, naturally non-stick without
-              Teflon and entirely free from PFAS. Delivered across Malta and
-              Gozo.
-            </p>
-            <div className="animate-rise mt-10 flex flex-wrap justify-center gap-4 lg:justify-start" style={delay(700)}>
-              <Link href="/shop" className="btn btn-solid">
-                Discover the Collection
-              </Link>
-              <Link href="/why-pfas-free" className="btn btn-outline">
-                Our Philosophy
-              </Link>
-            </div>
-          </div>
-          {shop.media.heroVideo ? (
-            <HeroMedia video={shop.media.heroVideo} poster={shop.media.heroPoster} />
-          ) : (
+          }
+        >
+          {heroCopy}
+        </ScrollHero>
+      ) : (
+        <section className="relative overflow-hidden bg-sage">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-32">
+            <div className="text-center lg:text-left">{heroCopy}</div>
             <div className="relative mx-auto w-full max-w-xl">
               <div className="animate-scale-in absolute inset-[8%] rounded-full bg-ivory" style={delay(200)} />
               <div className="animate-rise relative" style={delay(450)}>
@@ -111,9 +127,9 @@ export default async function Home() {
                 </div>
               </div>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-3xl px-4 py-28 text-center sm:px-8">
         <p data-reveal className="eyebrow text-accent">Our Promise</p>
