@@ -8,7 +8,7 @@ export function BackToTop() {
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="group mx-auto block h-[3.7rem] w-14 transition-[filter] duration-500 hover:drop-shadow-[0_0_16px_rgba(232,134,58,0.75)]"
+      className="group mx-auto block h-[3.2rem] w-12transition-[filter] duration-500 hover:drop-shadow-[0_0_16px_rgba(232,134,58,0.75)]"
     >
       {/* Outer hex is the outline; the inner one fills with ember on hover. */}
       <span className={`relative block size-full bg-ivory/25 transition-colors duration-500 group-hover:bg-ember ${HEX}`}>

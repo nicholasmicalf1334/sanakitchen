@@ -239,13 +239,13 @@
   background-size: 100% 1px;
 }
 
-/* Footer hexagon grid. One seamless tile (pointy-top hexagons, radius 28px)
+/* Footer hexagon grid. One seamless tile (pointy-top hexagons, radius 18px)
    drawn twice: faint ivory everywhere, and ember-orange only inside a soft
    circle around the pointer (HexBackdrop sets --mx / --my). */
 .hex-backdrop {
   --mx: 50%;
   --my: 50%;
-  --hex-size: 48.497px 84px;
+  --hex-size: 31.177px 54px;
 }
 
 .hex-lines,
@@ -254,7 +254,7 @@
 }
 
 .hex-lines {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48.497' height='84' viewBox='0 0 48.497 84'%3E%3Cpath d='M24.249 0L48.497 14V42L24.249 56L0 42V14Z M24.249 56V84' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31.177' height='54' viewBox='0 0 31.177 54'%3E%3Cpath d='M15.588 0L31.177 9V27L15.588 36L0 27V9Z M15.588 36V54' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E");
   opacity: 0.08;
 }
 
@@ -269,9 +269,9 @@
 }
 
 .hex-lit {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48.497' height='84' viewBox='0 0 48.497 84'%3E%3Cpath d='M24.249 0L48.497 14V42L24.249 56L0 42V14Z M24.249 56V84' fill='none' stroke='%23f2a05a' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31.177' height='54' viewBox='0 0 31.177 54'%3E%3Cpath d='M15.588 0L31.177 9V27L15.588 36L0 27V9Z M15.588 36V54' fill='none' stroke='%23f2a05a' stroke-width='1.2'/%3E%3C/svg%3E");
   mask-image: radial-gradient(
-    240px circle at var(--mx) var(--my),
+    200px circle at var(--mx) var(--my),
     #000 0%,
     rgb(0 0 0 / 0.55) 40%,
     transparent 100%
