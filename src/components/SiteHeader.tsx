@@ -41,6 +41,7 @@ export async function SiteHeader() {
         phone: shop.phoneDisplay,
         tel: `+${shop.whatsapp}`,
         email: shop.email,
+        whatsapp: shop.whatsapp,
       }}
     />
   );

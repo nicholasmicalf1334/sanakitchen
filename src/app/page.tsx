@@ -105,12 +105,41 @@ export default async function Home() {
         <ScrollHero
           video={shop.media.heroVideo}
           poster={shop.media.heroPoster}
-          headline={
-            <p className="font-display text-[clamp(3.25rem,9vw,9.5rem)] font-light leading-[0.95]">
-              The art of
-              <br />
-              <em className="italic">healthier</em> cooking.
-            </p>
+          chips={["Designed in Germany", "Free from PTFE & PFAS", "Dishwasher-safe"]}
+          overlay={
+            <>
+              <p
+                aria-hidden
+                className="hero-reveal eyebrow inline-flex items-center gap-3 rounded-full border border-ivory/70 bg-ivory/60 py-2 pl-3 pr-4 text-[10px] text-nero/80 backdrop-blur-md sm:text-[11px]"
+                style={{ "--i": 0 } as CSSProperties}
+              >
+                <span className="h-px w-6 shrink-0 bg-ember shadow-[0_0_8px_var(--color-ember)]" />
+                PFAS-Free Ceramic Pots & Pans in Malta
+              </p>
+              <p aria-hidden className="mt-5 font-display text-[clamp(2.75rem,6.6vw,6.75rem)] font-light leading-[0.98]">
+                <span className="hero-mask">
+                  <span className="hero-reveal" style={{ "--i": 1 } as CSSProperties}>
+                    The art of
+                  </span>
+                </span>
+                <span className="hero-mask">
+                  <span className="hero-reveal" style={{ "--i": 2 } as CSSProperties}>
+                    <em className="italic">healthier</em> cooking.
+                  </span>
+                </span>
+              </p>
+              <div className="hero-reveal mt-9 flex flex-wrap gap-3" style={{ "--i": 3 } as CSSProperties}>
+                <Link href="/shop" className="btn btn-solid min-w-0 sm:min-w-[16rem]">
+                  Discover the Collection
+                </Link>
+                <Link
+                  href="/why-pfas-free"
+                  className="btn btn-outline min-w-0 border-nero/30 bg-ivory/50 backdrop-blur-md sm:min-w-[16rem]"
+                >
+                  Our Philosophy
+                </Link>
+              </div>
+            </>
           }
         >
           {heroCopy}

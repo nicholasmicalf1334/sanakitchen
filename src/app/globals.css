@@ -26,12 +26,16 @@
   border-radius: calc((1 - var(--e, 0)) * 2.75rem);
 }
 
-.scroll-hero-video {
-  transform: scale(calc(1.08 - var(--e, 0) * 0.08));
-}
-
+/* Soft light wash from the bottom-left corner so the dark headline stays
+   crisp over the footage. */
 .scroll-hero-scrim {
-  opacity: calc(var(--e, 0) * 0.45);
+  background: radial-gradient(
+    ellipse 75% 70% at 0% 100%,
+    rgb(255 255 255 / 0.85),
+    rgb(255 255 255 / 0.35) 45%,
+    transparent 75%
+  );
+  opacity: var(--e, 0);
 }
 
 /* Copy fades and drifts aside as the video takes over. */
@@ -40,10 +44,52 @@
   transform: translateX(calc(var(--e, 0) * -4rem)) scale(calc(1 - var(--e, 0) * 0.05));
 }
 
-/* Headline swells into place over the footage. */
-.scroll-hero-headline {
-  opacity: clamp(0, calc((var(--e, 0) - 0.35) * 2.4), 1);
-  transform: scale(calc(0.55 + var(--e, 0) * 0.45));
+/* Slow push-in while the full-screen footage holds (--h, 0 → 1). */
+.scroll-hero-media {
+  transform: scale(calc(1 + var(--h, 0) * 0.07));
+  transform-origin: 55% 55%;
+}
+
+/* Faint honeycomb lines glowing out of the bottom-left corner, echoing the
+   footer grid. */
+.scroll-hero-hex {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31.177' height='54' viewBox='0 0 31.177 54'%3E%3Cpath d='M15.588 0L31.177 9V27L15.588 36L0 27V9Z M15.588 36V54' fill='none' stroke='%231a1a1a' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 31.177px 54px;
+  background-position: 0 100%;
+  mask-image: radial-gradient(ellipse 55% 60% at 0% 100%, #000 10%, transparent 70%);
+  opacity: calc(var(--e, 0) * 0.14);
+}
+
+/* Overlay pieces rise in one after another as the video fills the screen.
+   --i sets the order; --k is each piece's own 0 → 1 progress. */
+.hero-reveal {
+  --k: clamp(0, calc((var(--e, 0) - 0.5 - var(--i, 0) * 0.09) * 5), 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 1.75rem));
+}
+
+/* Headline lines slide up from behind a mask. */
+.hero-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.hero-mask > .hero-reveal {
+  display: block;
+  transform: translateY(calc((1 - var(--k)) * 105%));
+}
+
+/* Floating glass labels: pop in after the copy, then bob gently. */
+.hero-chip {
+  --k: clamp(0, calc((var(--e, 0) - 0.62 - var(--i, 0) * 0.07) * 5), 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 1rem)) scale(calc(0.9 + var(--k) * 0.1));
+}
+
+.hero-chip-inner {
+  animation: float 6s ease-in-out calc(var(--i, 0) * -1.7s) infinite;
 }
 
 @utility eyebrow {
